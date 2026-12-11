@@ -1,4 +1,4 @@
-name: kopi_nusantara
+﻿name: kopi_nusantara
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -55,7 +55,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/
+    - images/
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
@@ -86,3 +86,4 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+

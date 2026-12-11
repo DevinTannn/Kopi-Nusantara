@@ -1,4 +1,4 @@
-import 'package:kopi_nusantara/models/coffe_model.dart';
+﻿import 'package:kopi_nusantara/models/coffe_model.dart';
 
 final List<Coffee> coffeeList = [
   Coffee(
@@ -6,7 +6,7 @@ final List<Coffee> coffeeList = [
     name: 'Gayo Arabica',
     region: 'Aceh Tengah',
     province: 'Aceh',
-    image: 'assets/images/Gayo.jpg',
+    image: 'images/Gayo.jpg',
     description:
     'Kopi Gayo merupakan kopi Arabika dari dataran tinggi Gayo, Aceh. Kopi ini dikenal memiliki aroma kuat dan tingkat keasaman yang seimbang.',
     variety: 'Arabica',
@@ -19,7 +19,7 @@ final List<Coffee> coffeeList = [
     name: 'Toraja',
     region: 'Toraja',
     province: 'Sulawesi Selatan',
-    image: 'assets/images/Toraja.jpg',
+    image: 'images/Toraja.jpg',
     description:
     'Kopi Toraja memiliki karakter rasa yang kuat dengan aroma rempah dan cokelat.',
     variety: 'Arabica',
@@ -32,7 +32,7 @@ final List<Coffee> coffeeList = [
     name: 'Kintamani',
     region: 'Kintamani',
     province: 'Bali',
-    image: 'assets/images/Kintamani.jpg',
+    image: 'images/Kintamani.jpg',
     description:
     'Kopi Kintamani berasal dari Bali dan dikenal memiliki karakter rasa segar dengan aroma citrus dan buah.',
     variety: 'Arabica',
@@ -45,7 +45,7 @@ final List<Coffee> coffeeList = [
     name: 'Mandailing',
     region: 'Mandailing Natal',
     province: 'Sumatera Utara',
-    image: 'assets/images/Mandheling.jpg',
+    image: 'images/Mandheling.jpg',
     description:
     'Kopi Mandailing terkenal dengan kepekatan tubuh (body) yang tinggi, tingkat keasaman rendah, serta jejak rasa rempah dan cokelat.',
     variety: 'Arabica',
@@ -58,7 +58,7 @@ final List<Coffee> coffeeList = [
     name: 'Flores Bajawa',
     region: 'Ngada',
     province: 'Nusa Tenggara Timur',
-    image: 'assets/images/Flores Bajawa.jpg',
+    image: 'images/Flores Bajawa.jpg',
     description:
     'Kopi asal Flores ini ditanam di sekitar lereng Gunung Inerie dengan karakteristik rasa manis karamel berpadu aroma tembakau.',
     variety: 'Arabica',
@@ -71,7 +71,7 @@ final List<Coffee> coffeeList = [
     name: 'Java Preanger',
     region: 'Garut & Bandung',
     province: 'Jawa Barat',
-    image: 'assets/images/Java Preanger.jpg',
+    image: 'images/Java Preanger.jpg',
     description:
     'Salah satu kopi legendaris dari dataran tinggi Sunda yang memiliki aroma bunga (floral) yang khas dengan sentuhan rasa buah jeruk.',
     variety: 'Arabica',
@@ -84,7 +84,7 @@ final List<Coffee> coffeeList = [
     name: 'Sidikalang',
     region: 'Dairi',
     province: 'Sumatera Utara',
-    image: 'assets/images/Sidikalang.jpg',
+    image: 'images/Sidikalang.jpg',
     description:
     'Kopi legendaris dari dataran tinggi Bukit Barisan di Sidikalang. Memiliki tekstur tubuh yang pekat dengan sentuhan rasa cokelat hitam dan rempah.',
     variety: 'Arabica',
@@ -97,7 +97,7 @@ final List<Coffee> coffeeList = [
     name: 'Papua Wamena',
     region: 'Lembah Baliem',
     province: 'Papua Pegunungan',
-    image: 'assets/images/Papua Wamena.jpg',
+    image: 'images/Papua Wamena.jpg',
     description:
     'Tumbuh secara organik di lembah pegunungan tinggi Papua, kopi ini bertekstur sangat lembut dengan jejak rasa manis yang bersih.',
     variety: 'Arabica',
@@ -110,7 +110,7 @@ final List<Coffee> coffeeList = [
     name: 'Java Mountain',
     region: 'Dataran Tinggi Priangan & Puntang',
     province: 'Jawa Barat',
-    image: 'assets/images/Java Mountain.jpg',
+    image: 'images/Java Mountain.jpg',
     description:
     'Kopi dataran tinggi legendaris dari tanah Jawa yang terkenal sejak era kolonial. Memiliki aroma bunga (floral) yang khas dengan sentuhan rasa buah segar.',
     variety: 'Arabica',
@@ -123,7 +123,7 @@ final List<Coffee> coffeeList = [
     name: 'Lampung Robusta',
     region: 'Liwa, Lampung Barat',
     province: 'Lampung',
-    image: 'assets/images/Lampung.jpg',
+    image: 'images/Lampung.jpg',
     description:
     'Kopi Robusta Lampung dari dataran tinggi Liwa pilihan dengan standar seleksi tinggi. Memiliki aroma nutty & caramel, kekentalan sedang, serta aftertaste yang halus.',
     variety: 'Robusta',

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 class FavoriteScreen extends StatelessWidget {
   final List<dynamic> favoriteCoffees;
@@ -50,7 +50,7 @@ class FavoriteScreen extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: Image.asset(
-                          coffee.imageAsset,
+                          coffee.image,
                           width: 105,
                           height: 130,
                           fit: BoxFit.cover,
