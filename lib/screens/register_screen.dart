@@ -24,17 +24,53 @@ class _RegisterScreenState extends State<RegisterScreen> {
   static const Color _borderLight = Color(0xFFE2DDD5);
   static const Color _errorBg = Color(0xFFF7E8E6);
   static const Color _errorText = Color(0xFF8E4A42);
+  static const Color _successGreen = Color(0xFF2E6F40);
 
   String? _errorMessage;
   bool _isLoginHovered = false;
+  bool _obscurePassword = true;
+
+  // State kriteria kualitas kata sandi (real-time)
+  bool _hasMinLength = false;
+  bool _hasUppercase = false;
+  bool _hasLowercase = false;
+  bool _hasDigit = false;
+  bool _hasSpecialChar = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _passwordController.addListener(_validatePasswordStrength);
+  }
 
   @override
   void dispose() {
+    _passwordController.removeListener(_validatePasswordStrength);
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
+
+  void _validatePasswordStrength() {
+    final password = _passwordController.text;
+    setState(() {
+      _hasMinLength = password.length >= 8;
+      _hasUppercase = RegExp(r'[A-Z]').hasMatch(password);
+      _hasLowercase = RegExp(r'[a-z]').hasMatch(password);
+      _hasDigit = RegExp(r'[0-9]').hasMatch(password);
+      _hasSpecialChar = RegExp(
+        r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/~`]',
+      ).hasMatch(password);
+    });
+  }
+
+  bool get _isPasswordStrong =>
+      _hasMinLength &&
+      _hasUppercase &&
+      _hasLowercase &&
+      _hasDigit &&
+      _hasSpecialChar;
 
   bool _isValidEmail(String email) {
     return RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email.trim());
@@ -53,9 +89,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
       setState(() => _errorMessage = 'Masukkan alamat email yang valid.');
       return;
     }
-    if (password.length < 6) {
+    if (!_hasMinLength) {
       setState(
-        () => _errorMessage = 'Kata sandi minimal terdiri dari 6 karakter.',
+        () => _errorMessage = 'Kata sandi minimal terdiri dari 8 karakter.',
+      );
+      return;
+    }
+    if (!_hasUppercase) {
+      setState(
+        () => _errorMessage =
+            'Kata sandi harus mengandung minimal 1 huruf besar (A-Z).',
+      );
+      return;
+    }
+    if (!_hasLowercase) {
+      setState(
+        () => _errorMessage =
+            'Kata sandi harus mengandung minimal 1 huruf kecil (a-z).',
+      );
+      return;
+    }
+    if (!_hasDigit) {
+      setState(
+        () => _errorMessage =
+            'Kata sandi harus mengandung minimal 1 angka (0-9).',
+      );
+      return;
+    }
+    if (!_hasSpecialChar) {
+      setState(
+        () => _errorMessage =
+            'Kata sandi harus mengandung minimal 1 simbol (misal: @, #, !, \$).',
       );
       return;
     }
@@ -74,9 +138,62 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (error != null) {
       setState(() => _errorMessage = error);
     } else {
-      // Langsung masuk ke halaman utama setelah akun terenkripsi tersimpan
-      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+      // Tampilkan pesan sukses lalu kembali ke halaman Login
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Akun berhasil dibuat! Silakan masuk dengan akun baru Anda.',
+          ),
+          backgroundColor: Color(0xFF2E6F40),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      } else {
+        Navigator.pushReplacementNamed(context, '/login');
+      }
     }
+  }
+
+  Widget _buildCriteriaItem(String label, bool isMet) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              color: isMet ? _successGreen : Colors.transparent,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: isMet ? _successGreen : _textSecondary.withOpacity(0.5),
+                width: 1.5,
+              ),
+            ),
+            child: isMet
+                ? const Icon(
+                    Icons.check_rounded,
+                    size: 11,
+                    color: Colors.white,
+                  )
+                : null,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              color: isMet ? _successGreen : _textSecondary,
+              fontWeight: isMet ? FontWeight.w600 : FontWeight.normal,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -272,7 +389,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 18),
 
-              // 5. Input Kata Sandi
+              // 5. Input Kata Sandi + Tombol Intip Sandi
               const Text(
                 'Kata sandi',
                 style: TextStyle(
@@ -284,10 +401,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 8),
               TextField(
                 controller: _passwordController,
-                obscureText: true,
+                obscureText: _obscurePassword,
                 style: const TextStyle(fontSize: 14, color: _textPrimary),
                 decoration: InputDecoration(
-                  hintText: 'Minimal 6 karakter',
+                  hintText: 'Minimal 8 karakter kombinasi',
                   hintStyle: const TextStyle(color: _textSecondary),
                   filled: true,
                   fillColor: Colors.white,
@@ -295,14 +412,71 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     horizontal: 16,
                     vertical: 16,
                   ),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: _textSecondary,
+                      size: 20,
+                    ),
+                    onPressed: () {
+                      setState(() => _obscurePassword = !_obscurePassword);
+                    },
+                  ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: _borderLight),
+                    borderSide: BorderSide(
+                      color: _isPasswordStrong ? _successGreen : _borderLight,
+                    ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: _darkRoast, width: 1.5),
+                    borderSide: BorderSide(
+                      color: _isPasswordStrong ? _successGreen : _darkRoast,
+                      width: 1.5,
+                    ),
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Checklist Kualitas Kata Sandi Real-Time
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.75),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: _borderLight),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Syarat keamanan kata sandi:',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: _textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    _buildCriteriaItem('Minimal 8 karakter', _hasMinLength),
+                    _buildCriteriaItem(
+                      'Mengandung huruf besar (A-Z)',
+                      _hasUppercase,
+                    ),
+                    _buildCriteriaItem(
+                      'Mengandung huruf kecil (a-z)',
+                      _hasLowercase,
+                    ),
+                    _buildCriteriaItem('Mengandung angka (0-9)', _hasDigit),
+                    _buildCriteriaItem(
+                      'Mengandung simbol (!@#\$%^&*, dll.)',
+                      _hasSpecialChar,
+                    ),
+                  ],
                 ),
               ),
 
@@ -356,7 +530,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         )
                       : const Text(
-                          'Daftar & mulai jelajah',
+                          'Daftar',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,

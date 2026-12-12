@@ -2,7 +2,8 @@
 // serta penyimpanan status sesi login secara reaktif menggunakan Provider).
 
 import 'dart:convert';
-import 'package:bcrypt/bcrypt.dart';
+import 'dart:math';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,6 +22,29 @@ class AuthProvider with ChangeNotifier {
     _loadSession();
   }
 
+  /// Membuat salt acak kriptografis (16 byte dalam format hex)
+  String _generateSalt() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  /// Menghasilkan hash SHA-256 yang digabungkan dengan salt
+  String _hashPassword(String password, String salt) {
+    final bytes = utf8.encode('$salt:$password');
+    final digest = sha256.convert(bytes);
+    return '$salt:${digest.toString()}';
+  }
+
+  /// Memverifikasi kata sandi input terhadap hash tersimpan
+  bool _verifyPassword(String password, String storedHash) {
+    final parts = storedHash.split(':');
+    if (parts.length != 2) return false;
+    final salt = parts[0];
+    final recalculatedHash = _hashPassword(password, salt);
+    return recalculatedHash == storedHash;
+  }
+
   /// Memuat sesi pengguna yang sedang login saat aplikasi dibuka
   Future<void> _loadSession() async {
     final prefs = await SharedPreferences.getInstance();
@@ -31,7 +55,7 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  /// Registrasi akun baru dengan hashing bcrypt
+  /// Registrasi akun baru dengan hashing SHA-256 + Salt (tanpa auto-login)
   Future<String?> register({
     required String fullName,
     required String email,
@@ -55,8 +79,9 @@ class AuthProvider with ChangeNotifier {
         return 'Email sudah terdaftar. Silakan masuk.';
       }
 
-      // Hash password menggunakan bcrypt + salt otomatis
-      final String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+      // Hash password menggunakan SHA-256 + random salt
+      final String salt = _generateSalt();
+      final String hashedPassword = _hashPassword(password, salt);
 
       final newUser = {
         'id': DateTime.now().millisecondsSinceEpoch.toString(),
@@ -69,26 +94,17 @@ class AuthProvider with ChangeNotifier {
       users.add(newUser);
       await prefs.setString(_usersKey, jsonEncode(users));
 
-      // Simpan sesi aktif (tanpa menyertakan hash password di memori sesi)
-      final sessionData = {
-        'id': newUser['id'],
-        'fullName': newUser['fullName'],
-        'email': newUser['email'],
-      };
-      _currentUser = sessionData;
-      await prefs.setString(_currentUserKey, jsonEncode(sessionData));
-
       _isLoading = false;
       notifyListeners();
-      return null; // null menandakan sukses
+      return null; // null menandakan sukses (pengguna harus login manual)
     } catch (e) {
       _isLoading = false;
       notifyListeners();
-      return 'Terjadi kesalahan saat membuat akun.';
+      return 'Terjadi kesalahan saat membuat akun: $e';
     }
   }
 
-  /// Login dan verifikasi kata sandi menggunakan BCrypt.checkpw
+  /// Login dan verifikasi kata sandi
   Future<String?> login({
     required String email,
     required String password,
@@ -120,8 +136,8 @@ class AuthProvider with ChangeNotifier {
         return 'Email atau kata sandi salah.';
       }
 
-      // Verifikasi password plain-text dengan hash bcrypt tersimpan
-      final bool isPasswordValid = BCrypt.checkpw(
+      // Verifikasi password plain-text dengan hash tersimpan
+      final bool isPasswordValid = _verifyPassword(
         password,
         user['passwordHash'],
       );
