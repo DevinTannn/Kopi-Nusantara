@@ -105,6 +105,7 @@ class AuthProvider with ChangeNotifier {
   }
 
   /// Login dan verifikasi kata sandi
+  /// Login dan verifikasi kata sandi dengan pesan error spesifik
   Future<String?> login({
     required String email,
     required String password,
@@ -119,7 +120,7 @@ class AuthProvider with ChangeNotifier {
       if (usersString == null) {
         _isLoading = false;
         notifyListeners();
-        return 'Akun tidak ditemukan. Silakan daftar terlebih dahulu.';
+        return 'Email belum terdaftar. Silakan daftar terlebih dahulu.';
       }
 
       final List<dynamic> users = jsonDecode(usersString);
@@ -130,13 +131,14 @@ class AuthProvider with ChangeNotifier {
         orElse: () => null,
       );
 
+      // 1. Cek jika email tidak ditemukan
       if (user == null) {
         _isLoading = false;
         notifyListeners();
-        return 'Email atau kata sandi salah.';
+        return 'Email tidak ditemukan atau belum terdaftar.';
       }
 
-      // Verifikasi password plain-text dengan hash tersimpan
+      // 2. Cek jika email ada, tetapi kata sandi salah
       final bool isPasswordValid = _verifyPassword(
         password,
         user['passwordHash'],
@@ -145,7 +147,7 @@ class AuthProvider with ChangeNotifier {
       if (!isPasswordValid) {
         _isLoading = false;
         notifyListeners();
-        return 'Email atau kata sandi salah.';
+        return 'Kata sandi yang Anda masukkan salah.';
       }
 
       final sessionData = {

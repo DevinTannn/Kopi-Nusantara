@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/auth_provider.dart';
 import 'register_screen.dart';
 
@@ -24,15 +25,22 @@ class _LoginScreenState extends State<LoginScreen> {
   static const Color _errorBg = Color(0xFFF7E8E6);
   static const Color _errorText = Color(0xFF8E4A42);
 
+  static const String _defaultHint =
+      'Masukkan email dan kata sandi akun Anda untuk melanjutkan.';
+
   String? _statusMessage;
   bool _isError = false;
   bool _isRegisterHovered = false;
+  bool _obscurePassword = true;
 
   @override
   void initState() {
     super.initState();
-    // Pesan petunjuk default seperti pada mockup
-    _statusMessage = 'Masukkan email valid dan kata sandi minimal 6 karakter.';
+    _resetStatus();
+  }
+
+  void _resetStatus() {
+    _statusMessage = _defaultHint;
     _isError = false;
   }
 
@@ -51,9 +59,26 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
-    if (!_isValidEmail(email) || password.length < 6) {
+    final bool isEmailInvalid = email.isEmpty || !_isValidEmail(email);
+    final bool isPasswordInvalid = password.isEmpty || password.length < 8;
+
+    // Validasi spesifik: keduanya salah, email saja, atau kata sandi saja
+    if (isEmailInvalid && isPasswordInvalid) {
       setState(() {
-        _statusMessage = 'Masukkan email valid dan kata sandi minimal 6 karakter.';
+        _statusMessage =
+            'Format email tidak valid dan kata sandi minimal 8 karakter.';
+        _isError = true;
+      });
+      return;
+    } else if (isEmailInvalid) {
+      setState(() {
+        _statusMessage = 'Alamat email tidak valid atau masih kosong.';
+        _isError = true;
+      });
+      return;
+    } else if (isPasswordInvalid) {
+      setState(() {
+        _statusMessage = 'Kata sandi harus terdiri dari minimal 8 karakter.';
         _isError = true;
       });
       return;
@@ -69,9 +94,27 @@ class _LoginScreenState extends State<LoginScreen> {
         _statusMessage = error;
         _isError = true;
       });
-    } else {
-      // Navigasi ke halaman utama aplikasi setelah login berhasil
-      Navigator.pushReplacementNamed(context, '/home');
+    }
+    // Jika berhasil (error == null), Consumer<AuthProvider> di main.dart otomatis menampilkan HomeScreen
+  }
+
+  Future<void> _goToRegister() async {
+    // Reset status error sebelum berpindah halaman
+    setState(() {
+      _resetStatus();
+      _isRegisterHovered = false;
+    });
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+    );
+
+    // Pastikan saat kembali dari halaman register notifikasi error tetap bersih
+    if (mounted) {
+      setState(() {
+        _resetStatus();
+      });
     }
   }
 
@@ -99,9 +142,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       Image.network(
                         'https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?q=80&w=1000&auto=format&fit=crop',
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: _darkRoast,
-                        ),
+                        errorBuilder: (_, __, ___) =>
+                            Container(color: _darkRoast),
                       ),
                       Container(
                         decoration: BoxDecoration(
@@ -183,10 +225,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       SizedBox(height: 2),
                       Text(
                         'Cerita dari setiap daerah',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _textSecondary,
-                        ),
+                        style: TextStyle(fontSize: 12, color: _textSecondary),
                       ),
                     ],
                   ),
@@ -236,6 +275,7 @@ class _LoginScreenState extends State<LoginScreen> {
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
                 style: const TextStyle(fontSize: 14, color: _textPrimary),
                 decoration: InputDecoration(
                   hintText: 'nama@email.com',
@@ -258,7 +298,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 18),
 
-              // 5. Input Kata Sandi
+              // 5. Input Kata Sandi + Simbol Mata
               const Text(
                 'Kata sandi',
                 style: TextStyle(
@@ -270,16 +310,31 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 8),
               TextField(
                 controller: _passwordController,
-                obscureText: true,
+                obscureText: _obscurePassword,
+                keyboardType: TextInputType.visiblePassword,
+                enableSuggestions: false,
+                autocorrect: false,
                 style: const TextStyle(fontSize: 14, color: _textPrimary),
                 decoration: InputDecoration(
-                  hintText: 'Minimal 6 karakter',
+                  hintText: 'Masukkan kata sandi',
                   hintStyle: const TextStyle(color: _textSecondary),
                   filled: true,
                   fillColor: Colors.white,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 16,
+                  ),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: _textSecondary,
+                      size: 20,
+                    ),
+                    onPressed: () {
+                      setState(() => _obscurePassword = !_obscurePassword);
+                    },
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -306,17 +361,33 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: _isError
-                          ? _errorText.withOpacity(0.4)
+                          ? _errorText.withOpacity(0.45)
                           : _errorText.withOpacity(0.15),
                     ),
                   ),
-                  child: Text(
-                    _statusMessage!,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: _isError ? _errorText : _textSecondary,
-                      fontWeight: _isError ? FontWeight.w500 : FontWeight.normal,
-                    ),
+                  child: Row(
+                    children: [
+                      if (_isError) ...[
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          size: 18,
+                          color: _errorText,
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: Text(
+                          _statusMessage!,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: _isError ? _errorText : _textSecondary,
+                            fontWeight: _isError
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               const SizedBox(height: 22),
@@ -362,26 +433,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     const Text(
                       'Belum punya akun? ',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: _textSecondary,
-                      ),
+                      style: TextStyle(fontSize: 13, color: _textSecondary),
                     ),
                     MouseRegion(
                       cursor: SystemMouseCursors.click,
-                      onEnter: (_) =>
-                          setState(() => _isRegisterHovered = true),
-                      onExit: (_) =>
-                          setState(() => _isRegisterHovered = false),
+                      onEnter: (_) => setState(() => _isRegisterHovered = true),
+                      onExit: (_) => setState(() => _isRegisterHovered = false),
                       child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const RegisterScreen(),
-                            ),
-                          );
-                        },
+                        onTap: _goToRegister,
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(
