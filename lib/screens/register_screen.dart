@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/auth_provider.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -25,6 +26,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   static const Color _errorText = Color(0xFF8E4A42);
 
   String? _errorMessage;
+  bool _isLoginHovered = false;
 
   @override
   void dispose() {
@@ -52,7 +54,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
     if (password.length < 6) {
-      setState(() => _errorMessage = 'Kata sandi minimal terdiri dari 6 karakter.');
+      setState(
+        () => _errorMessage = 'Kata sandi minimal terdiri dari 6 karakter.',
+      );
       return;
     }
 
@@ -92,7 +96,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
             size: 18,
             color: _textPrimary,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            } else {
+              Navigator.pushReplacementNamed(context, '/login');
+            }
+          },
         ),
         title: const Text(
           'Buat Akun',
@@ -105,10 +115,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(
-            color: _borderLight.withOpacity(0.7),
-            height: 1,
-          ),
+          child: Container(color: _borderLight.withOpacity(0.7), height: 1),
         ),
       ),
       body: SafeArea(
@@ -149,10 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       SizedBox(height: 2),
                       Text(
                         'Cerita dari setiap daerah',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _textSecondary,
-                        ),
+                        style: TextStyle(fontSize: 12, color: _textSecondary),
                       ),
                     ],
                   ),
@@ -362,28 +366,70 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 20),
 
-              // 8. Footer Link Masuk
+              // 8. Footer Link Masuk dengan efek hover garis bawah animasi
               Center(
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: RichText(
-                    text: const TextSpan(
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: _textSecondary,
-                      ),
-                      children: [
-                        TextSpan(text: 'Sudah punya akun? '),
-                        TextSpan(
-                          text: 'Masuk',
-                          style: TextStyle(
-                            color: _darkRoast,
-                            fontWeight: FontWeight.w700,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Sudah punya akun? ',
+                      style: TextStyle(fontSize: 13, color: _textSecondary),
+                    ),
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      onEnter: (_) => setState(() => _isLoginHovered = true),
+                      onExit: (_) => setState(() => _isLoginHovered = false),
+                      child: GestureDetector(
+                        onTap: () {
+                          if (Navigator.canPop(context)) {
+                            Navigator.pop(context);
+                          } else {
+                            Navigator.pushReplacementNamed(context, '/login');
+                          }
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _isLoginHovered
+                                ? _accentGold.withOpacity(0.1)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AnimatedDefaultTextStyle(
+                                duration: const Duration(milliseconds: 200),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: _isLoginHovered
+                                      ? _accentGold
+                                      : _darkRoast,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                child: const Text('Masuk'),
+                              ),
+                              const SizedBox(height: 2),
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOutCubic,
+                                height: 1.5,
+                                width: _isLoginHovered ? 42 : 0,
+                                decoration: BoxDecoration(
+                                  color: _accentGold,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ],
