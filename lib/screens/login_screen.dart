@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../providers/auth_provider.dart';
+import 'main_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -15,7 +15,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  // Palet warna sesuai desain
   static const Color _bgCream = Color(0xFFF9F6F0);
   static const Color _darkRoast = Color(0xFF4A2B18);
   static const Color _textPrimary = Color(0xFF1E1916);
@@ -62,7 +61,6 @@ class _LoginScreenState extends State<LoginScreen> {
     final bool isEmailInvalid = email.isEmpty || !_isValidEmail(email);
     final bool isPasswordInvalid = password.isEmpty || password.length < 8;
 
-    // Validasi spesifik: keduanya salah, email saja, atau kata sandi saja
     if (isEmailInvalid && isPasswordInvalid) {
       setState(() {
         _statusMessage =
@@ -94,12 +92,33 @@ class _LoginScreenState extends State<LoginScreen> {
         _statusMessage = error;
         _isError = true;
       });
+      return;
     }
-    // Jika berhasil (error == null), Consumer<AuthProvider> di main.dart otomatis menampilkan HomeScreen
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const MainScreen()),
+      (route) => false,
+    );
+  }
+
+  Future<void> _handleGuestLogin() async {
+    setState(() {
+      _resetStatus();
+    });
+
+    await context.read<AuthProvider>().loginAsGuest();
+
+    if (!mounted) return;
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const MainScreen()),
+      (route) => false,
+    );
   }
 
   Future<void> _goToRegister() async {
-    // Reset status error sebelum berpindah halaman
     setState(() {
       _resetStatus();
       _isRegisterHovered = false;
@@ -110,7 +129,6 @@ class _LoginScreenState extends State<LoginScreen> {
       MaterialPageRoute(builder: (_) => const RegisterScreen()),
     );
 
-    // Pastikan saat kembali dari halaman register notifikasi error tetap bersih
     if (mounted) {
       setState(() {
         _resetStatus();
@@ -130,7 +148,6 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Hero Card Gambar Kopi dengan Kutipan
               ClipRRect(
                 borderRadius: BorderRadius.circular(24),
                 child: SizedBox(
@@ -192,8 +209,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 28),
-
-              // 2. Brand Header
               Row(
                 children: [
                   Container(
@@ -232,8 +247,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
               const SizedBox(height: 28),
-
-              // 3. Eyebrow & Headline
               const Text(
                 'SELAMAT DATANG KEMBALI',
                 style: TextStyle(
@@ -261,8 +274,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 28),
-
-              // 4. Input Email
               const Text(
                 'Email',
                 style: TextStyle(
@@ -297,8 +308,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-
-              // 5. Input Kata Sandi + Simbol Mata
               const Text(
                 'Kata sandi',
                 style: TextStyle(
@@ -347,8 +356,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // 6. Banner Pesan Validasi / Error
               if (_statusMessage != null)
                 Container(
                   width: double.infinity,
@@ -391,8 +398,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               const SizedBox(height: 22),
-
-              // 7. Tombol Masuk
               SizedBox(
                 width: double.infinity,
                 height: 54,
@@ -424,9 +429,29 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                 ),
               ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton(
+                  onPressed: isLoading ? null : _handleGuestLogin,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _darkRoast,
+                    side: const BorderSide(color: _borderLight, width: 1.2),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text(
+                    'Masuk sebagai Tamu',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(height: 20),
-
-              // 8. Footer Link Daftar dengan efek hover garis bawah animasi
               Center(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

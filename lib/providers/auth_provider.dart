@@ -10,33 +10,35 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AuthProvider with ChangeNotifier {
   static const String _usersKey = 'kopi_nusantara_users';
   static const String _currentUserKey = 'kopi_nusantara_current_user';
+  static const String _isGuestKey = 'kopi_nusantara_is_guest';
 
   Map<String, dynamic>? _currentUser;
+  bool _isGuest = false;
   bool _isLoading = false;
 
   Map<String, dynamic>? get currentUser => _currentUser;
-  bool get isAuthenticated => _currentUser != null;
+  bool get isAuthenticated => _currentUser != null && !_isGuest;
+  bool get isGuest => _isGuest;
   bool get isLoading => _isLoading;
+  String? get userName => _currentUser?['fullName'] as String?;
+  String? get userEmail => _currentUser?['email'] as String?;
 
   AuthProvider() {
     _loadSession();
   }
 
-  /// Membuat salt acak kriptografis (16 byte dalam format hex)
   String _generateSalt() {
     final random = Random.secure();
     final bytes = List<int>.generate(16, (_) => random.nextInt(256));
     return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   }
 
-  /// Menghasilkan hash SHA-256 yang digabungkan dengan salt
   String _hashPassword(String password, String salt) {
     final bytes = utf8.encode('$salt:$password');
     final digest = sha256.convert(bytes);
     return '$salt:${digest.toString()}';
   }
 
-  /// Memverifikasi kata sandi input terhadap hash tersimpan
   bool _verifyPassword(String password, String storedHash) {
     final parts = storedHash.split(':');
     if (parts.length != 2) return false;
@@ -45,17 +47,16 @@ class AuthProvider with ChangeNotifier {
     return recalculatedHash == storedHash;
   }
 
-  /// Memuat sesi pengguna yang sedang login saat aplikasi dibuka
   Future<void> _loadSession() async {
     final prefs = await SharedPreferences.getInstance();
+    _isGuest = prefs.getBool(_isGuestKey) ?? false;
     final userJson = prefs.getString(_currentUserKey);
-    if (userJson != null) {
-      _currentUser = jsonDecode(userJson);
-      notifyListeners();
+    if (userJson != null && !_isGuest) {
+      _currentUser = jsonDecode(userJson) as Map<String, dynamic>;
     }
+    notifyListeners();
   }
 
-  /// Registrasi akun baru dengan hashing SHA-256 + Salt (tanpa auto-login)
   Future<String?> register({
     required String fullName,
     required String email,
@@ -71,7 +72,6 @@ class AuthProvider with ChangeNotifier {
 
       final normalizedEmail = email.trim().toLowerCase();
 
-      // Cek apakah email sudah terdaftar
       final exists = users.any((u) => u['email'] == normalizedEmail);
       if (exists) {
         _isLoading = false;
@@ -79,7 +79,6 @@ class AuthProvider with ChangeNotifier {
         return 'Email sudah terdaftar. Silakan masuk.';
       }
 
-      // Hash password menggunakan SHA-256 + random salt
       final String salt = _generateSalt();
       final String hashedPassword = _hashPassword(password, salt);
 
@@ -96,7 +95,7 @@ class AuthProvider with ChangeNotifier {
 
       _isLoading = false;
       notifyListeners();
-      return null; // null menandakan sukses (pengguna harus login manual)
+      return null;
     } catch (e) {
       _isLoading = false;
       notifyListeners();
@@ -104,8 +103,6 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  /// Login dan verifikasi kata sandi
-  /// Login dan verifikasi kata sandi dengan pesan error spesifik
   Future<String?> login({
     required String email,
     required String password,
@@ -131,14 +128,12 @@ class AuthProvider with ChangeNotifier {
         orElse: () => null,
       );
 
-      // 1. Cek jika email tidak ditemukan
       if (user == null) {
         _isLoading = false;
         notifyListeners();
         return 'Email tidak ditemukan atau belum terdaftar.';
       }
 
-      // 2. Cek jika email ada, tetapi kata sandi salah
       final bool isPasswordValid = _verifyPassword(
         password,
         user['passwordHash'],
@@ -156,11 +151,13 @@ class AuthProvider with ChangeNotifier {
         'email': user['email'],
       };
       _currentUser = sessionData;
+      _isGuest = false;
+      await prefs.setBool(_isGuestKey, false);
       await prefs.setString(_currentUserKey, jsonEncode(sessionData));
 
       _isLoading = false;
       notifyListeners();
-      return null; // null menandakan sukses
+      return null;
     } catch (e) {
       _isLoading = false;
       notifyListeners();
@@ -168,11 +165,26 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  /// Keluar dari sesi
+  Future<void> loginAsGuest() async {
+    _isLoading = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_currentUserKey);
+    await prefs.setBool(_isGuestKey, true);
+
+    _currentUser = null;
+    _isGuest = true;
+    _isLoading = false;
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_currentUserKey);
+    await prefs.setBool(_isGuestKey, false);
     _currentUser = null;
+    _isGuest = false;
     notifyListeners();
   }
 }
