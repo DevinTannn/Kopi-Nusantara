@@ -21,11 +21,22 @@ class NoteModel {
   }
 
   factory NoteModel.fromMap(Map<String, dynamic> map) {
+    final rawDate = map['date'];
+    DateTime parsedDate;
+
+    if (rawDate is DateTime) {
+      parsedDate = rawDate;
+    } else if (rawDate is String && rawDate.isNotEmpty) {
+      parsedDate = DateTime.tryParse(rawDate) ?? DateTime.now();
+    } else {
+      parsedDate = DateTime.now();
+    }
+
     return NoteModel(
-      id: map['id'] ?? '',
-      title: map['title'] ?? '',
-      content: map['content'] ?? '',
-      date: DateTime.parse(map['date']),
+      id: (map['id'] ?? '').toString(),
+      title: (map['title'] ?? '').toString(),
+      content: (map['content'] ?? '').toString(),
+      date: parsedDate,
     );
   }
 }
