@@ -29,6 +29,7 @@ class LocalStorageService {
     if (userEmail != null) {
       await prefs.setString(_keyUserEmail, userEmail);
     }
+    return null;
   }
 
   Future> getAuthSession() async {
@@ -47,11 +48,13 @@ class LocalStorageService {
     await prefs.remove(_keyIsGuest);
     await prefs.remove(_keyUserName);
     await prefs.remove(_keyUserEmail);
+    return null;
   }
 
   Future<void> saveFavorites(List<String> coffeeIds) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_keyFavorites, coffeeIds);
+    return null;
   }
 
   Future<List<String>> getFavorites() async {
@@ -63,6 +66,7 @@ class LocalStorageService {
     final prefs = await SharedPreferences.getInstance();
     final encodedList = notes.map((note) => jsonEncode(note.toMap())).toList();
     await prefs.setStringList(_keyNotes, encodedList);
+    return null;
   }
 
   Future<List<NoteModel>> getNotes() async {
