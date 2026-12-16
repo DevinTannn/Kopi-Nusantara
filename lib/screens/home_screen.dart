@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../data/coffe_data.dart';
-import '../providers/auth_provider.dart';
 import '../providers/coffee_provider.dart';
 import '../widgets/coffee_card.dart';
 import '../widgets/empty_state_widget.dart';
@@ -39,9 +37,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final name = auth.userName?.trim() ?? '';
-    final greeting = auth.isGuest || name.isEmpty ? 'Tamu' : name;
     final theme = Theme.of(context);
 
     // Beranda menampilkan katalog lokal lengkap, sehingga pencarian pada
@@ -50,13 +45,6 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
         title: const Text('Kopi Nusantara'),
-        actions: [
-          IconButton(
-            tooltip: 'Catatan kopi',
-            icon: const Icon(Icons.menu_book_outlined),
-            onPressed: () => Navigator.pushNamed(context, '/notes'),
-          ),
-        ],
       ),
       body: SafeArea(
         top: false,
@@ -68,8 +56,6 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Halo, $greeting!', style: theme.textTheme.titleLarge),
-                  const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
@@ -123,8 +109,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       builder: (context, constraints) {
                         // Wrap memberi ruang bagi nama daerah yang panjang.
                         final width = constraints.maxWidth;
-                        final count = width >= 850 ? 4 : width >= 600 ? 3
-                            : width >= 280 ? 2 : 1;
+                        final count = width >= 850
+                            ? 4
+                            : width >= 600
+                            ? 3
+                            : width >= 280
+                            ? 2
+                            : 1;
                         const gap = 12.0;
                         final cardWidth = (width - gap * (count - 1)) / count;
                         return Wrap(

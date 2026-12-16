@@ -1,6 +1,5 @@
 ﻿import 'package:flutter/material.dart';
 
-/// Search input used on the coffee discovery screen.
 class SearchBarWidget extends StatelessWidget {
   const SearchBarWidget({
     super.key,

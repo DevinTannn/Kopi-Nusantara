@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Dapat dipakai untuk hasil pencarian, favorit, atau catatan kosong.
 class EmptyStateWidget extends StatelessWidget {
   const EmptyStateWidget({
     super.key,

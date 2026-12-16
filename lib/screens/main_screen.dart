@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
+import '../providers/coffee_provider.dart';
+import '../widgets/guest_login_dialog.dart';
 import 'explore_screen.dart';
 import 'favorite_screen.dart';
 import 'home_screen.dart';
@@ -13,10 +16,28 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
+  static const int _favoriteTabIndex = 2;
   int _index = 0;
 
-  void _select(int index) {
+  bool _isGuestMode(BuildContext context) {
+    final auth = context.read<AuthProvider>();
+    final coffeeProvider = context.read<CoffeeProvider>();
+    return auth.isGuest || !auth.isAuthenticated || coffeeProvider.isGuest;
+  }
+
+  Future<void> _select(int index) async {
     FocusManager.instance.primaryFocus?.unfocus();
+
+    if (index == _favoriteTabIndex && _isGuestMode(context)) {
+      await GuestLoginDialog.show(
+        context,
+        message:
+        'Masuk atau daftar akun terlebih dahulu untuk melihat dan menyimpan kopi favorit Anda.',
+      );
+      return;
+    }
+
+    if (!mounted) return;
     setState(() => _index = index);
   }
 

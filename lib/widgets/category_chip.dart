@@ -1,6 +1,5 @@
 ﻿import 'package:flutter/material.dart';
 
-/// Pill-shaped filter chip for regions, flavors, or other coffee categories.
 class CategoryChip extends StatelessWidget {
   const CategoryChip({
     super.key,

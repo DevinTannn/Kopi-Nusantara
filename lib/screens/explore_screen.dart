@@ -88,7 +88,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     };
     final terms = aliases[_flavor] ?? [_normalized(_flavor!)];
     return coffee.flavors.any(
-      (flavor) => terms.any((term) => _normalized(flavor).contains(term)),
+          (flavor) => terms.any((term) => _normalized(flavor).contains(term)),
     );
   }
 
@@ -96,9 +96,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final query = _normalized(_query);
     final matchesQuery =
         query.isEmpty ||
-        _normalized(coffee.name).contains(query) ||
-        _normalized(coffee.region).contains(query) ||
-        _normalized(coffee.province).contains(query);
+            _normalized(coffee.name).contains(query) ||
+            _normalized(coffee.region).contains(query) ||
+            _normalized(coffee.province).contains(query);
     final matchesProcess = _process == null || coffee.process == _process;
     return matchesQuery &&
         _matchesRegion(coffee) &&
@@ -222,12 +222,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 220,
-                    mainAxisExtent: 230,
+                    mainAxisExtent: 244,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
                   ),
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) => _CoffeeCard(coffee: coffees[index]),
+                        (context, index) => _CoffeeCard(coffee: coffees[index]),
                     childCount: coffees.length,
                   ),
                 ),
@@ -336,10 +336,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       .skip(1)
                       .map(
                         (process) => DropdownMenuItem<String?>(
-                          value: process,
-                          child: Text(process),
-                        ),
-                      ),
+                      value: process,
+                      child: Text(process),
+                    ),
+                  ),
                 ],
                 onChanged: (value) => setState(() => _process = value),
               ),
@@ -409,19 +409,32 @@ class _CoffeeCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 112,
-              width: double.infinity,
-              child: Image.asset(
-                coffee.image,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  color: const Color(0xFF4A3328),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+              child: Container(
+                height: 112,
+                width: double.infinity,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: const Color(0xFFE4D1BE),
+                    width: 1,
+                  ),
+                ),
+                child: Image.asset(
+                  coffee.image,
+                  fit: BoxFit.contain,
                   alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.coffee,
-                    color: Colors.white70,
-                    size: 35,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: const Color(0xFF4A3328),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.coffee,
+                      color: Colors.white70,
+                      size: 35,
+                    ),
                   ),
                 ),
               ),
@@ -506,23 +519,23 @@ class _CoffeeCard extends StatelessWidget {
                           .take(2)
                           .map(
                             (flavor) => Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF4EADF),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: Text(
-                                flavor,
-                                style: const TextStyle(
-                                  color: Color(0xFF75543D),
-                                  fontSize: 8,
-                                ),
-                              ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF4EADF),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Text(
+                            flavor,
+                            style: const TextStyle(
+                              color: Color(0xFF75543D),
+                              fontSize: 8,
                             ),
-                          )
+                          ),
+                        ),
+                      )
                           .toList(),
                     ),
                   ],
